@@ -1,0 +1,112 @@
+import os, json, zipfile
+
+# --- Folder structure ---
+folders = [
+    "english-learning",
+    "english-learning/css",
+    "english-learning/js",
+    "english-learning/data"
+]
+for f in folders:
+    os.makedirs(f, exist_ok=True)
+
+# --- CSS ---
+css = """
+body { font-family: Arial; background:#f2f6ff; margin:0; padding:0; }
+header { background:#0033aa; padding:20px; color:white; text-align:center; }
+nav a { margin:0 15px; color:white; text-decoration:none; }
+.flashcard, .quiz-box { background:white; width:60%; margin:20px auto; padding:20px; border-radius:10px; min-height:150px; }
+button, .option-btn { padding:10px 20px; margin:10px; background:#0055dd; color:white; border:none; border-radius:5px;}
+input, select, textarea { padding:10px; margin:5px; width:60%; }
+"""
+with open("english-learning/css/style.css", "w", encoding="utf-8") as f:
+    f.write(css)
+
+# --- JS Files ---
+js_files = {
+    "flashcards.js": """
+let currentIndex=0,words=[];
+fetch('data/beginner_words.json').then(r=>r.json()).then(d=>{words=d.words;showCard();});
+function showCard(){if(words.length===0)return;document.getElementById('flashcard').innerHTML=`<h2>${words[currentIndex].word}</h2><p><b>Meaning:</b> ${words[currentIndex].meaning}</p><p><b>Example:</b> ${words[currentIndex].example}</p>`;}
+function nextCard(){currentIndex=(currentIndex+1)%words.length;showCard();}
+""",
+    "quiz.js": """
+const quizQuestions=[{q:'What is the meaning of "apple"?',options:['Fruit','Animal','Book'],answer:0},{q:'What is "journey"?',options:['Trip','Book','Cat'],answer:0}];
+let quizIndex=0;
+function showQuiz(){const qbox=document.getElementById('quiz-box');if(quizIndex>=quizQuestions.length){qbox.innerHTML='<h2>Quiz Completed!</h2>';return;}const q=quizQuestions[quizIndex];let html=`<h3>${q.q}</h3>`;q.options.forEach((opt,i)=>{html+=`<button class="option-btn" onclick="checkAnswer(${i})">${opt}</button>`});qbox.innerHTML=html;}
+function checkAnswer(i){const q=quizQuestions[quizIndex];alert(i===q.answer?'Correct!':'Wrong!');quizIndex++;showQuiz();}
+window.onload=showQuiz;
+""",
+    "placement_test.js": """
+function startTest(){const level=document.getElementById('level').value;alert('Placement Test will start for '+level+' level.');}
+""",
+    "aiTutor.js": """
+function sendMessage(){const input=document.getElementById('user-msg').value;const chat=document.getElementById('chat');chat.innerHTML+='<p><b>You:</b> '+input+'</p>';chat.innerHTML+='<p><b>AI Tutor:</b> This is a helpful response for "'+input+'"</p>';document.getElementById('user-msg').value='';}
+"""
+}
+for name, code in js_files.items():
+    with open(f"english-learning/js/{name}", "w", encoding="utf-8") as f:
+        f.write(code)
+
+# --- HTML Files ---
+html_files = {
+    "index.html": """
+<!DOCTYPE html><html><head><title>English Learning</title><link rel="stylesheet" href="css/style.css"></head>
+<body><header><h1>English Learning Website</h1><nav>
+<a href="flashcards.html">Flashcards</a>
+<a href="quiz.html">Quiz</a>
+<a href="placement_test.html">Placement Test</a>
+<a href="ai_tutor.html">AI Tutor</a>
+</nav></header><main><h2>Welcome!</h2><p>Use the menu to practice English, take quizzes, or chat with AI Tutor.</p></main></body></html>
+""",
+    "flashcards.html": """
+<!DOCTYPE html><html><head><title>Flashcards</title><link rel="stylesheet" href="css/style.css"><script src="js/flashcards.js"></script></head>
+<body><header><h1>Flashcards</h1></header><div class="flashcard" id="flashcard"></div><button onclick="nextCard()">Next</button></body></html>
+""",
+    "quiz.html": """
+<!DOCTYPE html><html><head><title>Quiz</title><link rel="stylesheet" href="css/style.css"><script src="js/quiz.js"></script></head>
+<body><header><h1>Quiz</h1></header><div class="quiz-box" id="quiz-box"></div></body></html>
+""",
+    "placement_test.html": """
+<!DOCTYPE html><html><head><title>Placement Test</title><link rel="stylesheet" href="css/style.css"><script src="js/placement_test.js"></script></head>
+<body><header><h1>Placement Test</h1></header><select id="level">
+<option value="beginner">Beginner</option>
+<option value="intermediate">Intermediate</option>
+<option value="advanced">Advanced</option>
+</select><button onclick="startTest()">Start Test</button></body></html>
+""",
+    "ai_tutor.html": """
+<!DOCTYPE html><html><head><title>AI Tutor</title><link rel="stylesheet" href="css/style.css"><script src="js/aiTutor.js"></script></head>
+<body><header><h1>AI Tutor</h1></header>
+<div id="chat" style="width:60%; margin:auto; background:#fff; padding:20px; border-radius:10px; min-height:300px;"></div>
+<input type="text" id="user-msg" placeholder="Ask me anything"><button onclick="sendMessage()">Send</button></body></html>
+"""
+}
+for name, code in html_files.items():
+    with open(f"english-learning/{name}", "w", encoding="utf-8") as f:
+        f.write(code)
+
+# --- JSON Word Data ---
+words_data = {
+    "beginner": [{"word":"apple","meaning":"A fruit","example":"I eat an apple."},{"word":"book","meaning":"Written pages","example":"She reads a book."},{"word":"cat","meaning":"A small animal","example":"The cat sleeps."}],
+    "intermediate": [{"word":"journey","meaning":"A trip","example":"Our journey was long."},{"word":"discover","meaning":"To find","example":"I discovered a new place."},{"word":"frequent","meaning":"Often","example":"He is a frequent traveler."}],
+    "advanced": [{"word":"meticulous","meaning":"Very careful","example":"She is meticulous."},{"word":"elaborate","meaning":"Detailed","example":"He gave an elaborate explanation."},{"word":"cognizant","meaning":"Aware","example":"Be cognizant of the risks."}]
+}
+for lvl, arr in words_data.items():
+    with open(f"english-learning/data/{lvl}_words.json", "w", encoding="utf-8") as f:
+        json.dump({"words": arr}, f, indent=2)
+
+# --- README ---
+with open("english-learning/README.md", "w", encoding="utf-8") as f:
+    f.write("# Easy English Learning Website\n\nOffline & GitHub Pages ready website with flashcards, quizzes, placement test, and AI Tutor.")
+
+# --- Create ZIP ---
+zip_name = "english_learning_site.zip"
+with zipfile.ZipFile(zip_name, "w", zipfile.ZIP_DEFLATED) as z:
+    for root, dirs, files in os.walk("english-learning"):
+        for file in files:
+            filepath = os.path.join(root, file)
+            arcname = os.path.relpath(filepath, "english-learning")
+            z.write(filepath, arcname)
+
+print(f"✅ ZIP created: {zip_name}")
